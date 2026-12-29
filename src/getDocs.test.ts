@@ -1250,3 +1250,26 @@ test('should return error when missing option in exchange', async (t) => {
 
   t.is(response?.status, 'error')
 })
+
+test('should count all matches and advance the offset for a string page size', async (t) => {
+  const [find] = createCollectionMethod([
+    { id: 'ent1' },
+    { id: 'ent2' },
+    { id: 'ent3' },
+  ])
+  const client = createClient({ find, countDocuments: async () => 10 })
+  const action = {
+    type: 'GET',
+    payload: { type: 'entry', pageSize: '2', pageOffset: 0 },
+    meta: { options: { collection: 'documents', db: 'database' } },
+  }
+
+  // @ts-expect-error Query parameters can arrive as strings at runtime.
+  const response = await getDocs(action, client)
+
+  t.is((response.data as TypedData[]).length, 2)
+  t.is(response.params?.totalCount, 10)
+  t.is(response.paging?.next?.pageOffset, 2)
+  t.is(response.paging?.next?.pageSize, 2)
+  t.is(action.payload.pageSize, '2')
+})

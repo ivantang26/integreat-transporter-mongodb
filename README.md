@@ -282,7 +282,9 @@ Example of an aggregation pipeline:
 #### Pagination
 
 When the `pageSize` param is set in a request, it is taken as the max number of
-documents to return in the response. When nothing else is specified, the first
+documents to return in the response. A decimal integer string such as `"10"`
+works the same as the number `10` for counts and next-page offsets.
+When nothing else is specified, the first
 page of documents is returned, and the `paging.next` prop on the response will
 hold a params object that may be used to get the next page.
 

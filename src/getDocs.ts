@@ -227,7 +227,14 @@ export default async function getDocs(
     }
   }
 
-  const { payload, meta: { options } = {} } = action
+  const { payload: input, meta: { options } = {} } = action
+  // Query string parameters can arrive as text. Use the same size for
+  // fetching, counting matches and computing the next page offset.
+  const size = input.pageSize
+  const payload =
+    typeof size === 'string' && /^\d+$/.test(size)
+      ? { ...input, pageSize: Number(size) }
+      : input
   const params = paramsFromPayload(payload)
   const pageId = decodePageId(payload.pageId)
 
